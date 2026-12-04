@@ -1,72 +1,73 @@
-
 package com.metro.model;
 
-import com.metro.enums.CardTypes;
+import com.metro.enums.CardType;
+import com.metro.exceptions.InvalidTapException;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class MetroCard {
 
-    private final String id;
-    private final String holderName;
     private final String cardNumber;
-    private final CardTypes cardType;
+    private final String holderName;
+    private final CardType cardType;
+    private final List<CardTransaction> history = new ArrayList<>();
 
-    private BigDecimal balance;
-    private boolean journeyInProgress;
+    private BigDecimal balance = BigDecimal.ZERO;
+    private Station tapInStation;              // null = not in a journey
 
-    public MetroCard(
-            String id,
-            String holderName,
-            String cardNumber,
-            BigDecimal initialBalance,
-            CardTypes cardType
-    ) {
-        this.id = id;
-        this.holderName = holderName;
+    public MetroCard(String cardNumber, String holderName, CardType cardType) {
         this.cardNumber = cardNumber;
-        this.balance = initialBalance;
+        this.holderName = holderName;
         this.cardType = cardType;
-        this.journeyInProgress = false;
     }
 
-    public String getId() {
-        return id;
+    // ---------- money: each change updates the balance AND records history ----------
+
+    public void recharge(BigDecimal amount) {
+        balance = balance.add(amount);
+        history.add(CardTransaction.recharge(amount, balance));
     }
 
-    public String getHolderName() {
-        return holderName;
+    public void chargeFare(BigDecimal fare, Station from, Station to) {
+        balance = balance.subtract(fare);      // can go negative, by design
+        history.add(CardTransaction.journey(fare, from, to, balance));
     }
 
-    public String getCardNumber() {
-        return cardNumber;
+    // ---------- journey state: the card rejects invalid taps itself ----------
+
+    public void tapIn(Station station) {
+        if (isInJourney()) {
+            throw new InvalidTapException(
+                    "Card " + cardNumber + " already tapped in at " + tapInStation.getName());
+        }
+        this.tapInStation = station;
     }
 
-    public CardTypes getCardType() {
-        return cardType;
+    /** Ends the journey and returns where it started, so the fare can be calculated. */
+    public Station tapOut() {
+        if (!isInJourney()) {
+            throw new InvalidTapException("Card " + cardNumber + " has no active journey");
+        }
+        Station from = tapInStation;
+        tapInStation = null;
+        return from;
     }
 
-    public BigDecimal getBalance() {
-        return balance;
+    public boolean isInJourney() {
+        return tapInStation != null;
     }
 
-    public boolean isJourneyInProgress() {
-        return journeyInProgress;
-    }
+    // ---------- read-only getters ----------
 
-    public void addBalance(BigDecimal amount) {
-        this.balance = this.balance.add(amount);
-    }
+    public String getCardNumber() { return cardNumber; }
+    public String getHolderName() { return holderName; }
+    public CardType getCardType() { return cardType; }
+    public BigDecimal getBalance() { return balance; }
 
-    public void deductFare(BigDecimal fare) {
-        this.balance = this.balance.subtract(fare);
-    }
-
-    public void startJourney() {
-        this.journeyInProgress = true;
-    }
-
-    public void completeJourney() {
-        this.journeyInProgress = false;
+    public List<CardTransaction> getHistory() {
+        return Collections.unmodifiableList(history);
     }
 }

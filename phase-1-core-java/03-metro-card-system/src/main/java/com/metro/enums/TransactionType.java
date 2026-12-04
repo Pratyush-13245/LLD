@@ -1,6 +1,6 @@
 package com.metro.enums;
 
-public enum TransactionTypes {
+public enum TransactionType {
     RECHARGE,
     JOURNEY
 }

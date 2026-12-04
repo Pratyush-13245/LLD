@@ -1,6 +1,6 @@
 package com.metro.service;
 
-import com.metro.enums.CardTypes;
+import com.metro.enums.CardType;
 import com.metro.model.Station;
 
 import java.math.BigDecimal;
@@ -16,7 +16,7 @@ public class FareCalculator {
     private static final BigDecimal ONE =
             BigDecimal.ONE;
 
-    public BigDecimal calculateFare( Station fromStation, Station toStation, CardTypes cardType)
+    public BigDecimal calculateFare( Station fromStation, Station toStation, CardType cardType)
     {
         int zoneDiff = Math.abs(fromStation.getZone() -  toStation.getZone());
         BigDecimal zoneFare = ZONE_CHARGE.multiply(

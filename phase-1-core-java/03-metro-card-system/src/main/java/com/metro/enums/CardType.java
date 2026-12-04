@@ -3,7 +3,7 @@ package com.metro.enums;
 
 import java.math.BigDecimal;
 
-public enum CardTypes {
+public enum CardType {
 
     STANDARD(new BigDecimal("0.00")),
     STUDENT(new BigDecimal("0.25")),
@@ -11,7 +11,7 @@ public enum CardTypes {
 
     private final BigDecimal discount;
 
-    CardTypes(BigDecimal discount) {
+    CardType(BigDecimal discount) {
         this.discount = discount;
     }
 

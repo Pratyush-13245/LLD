@@ -4,6 +4,7 @@ import com.metro.model.MetroCard;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 public class CardRepository {
 
@@ -12,8 +13,8 @@ public class CardRepository {
     public void saveCard(MetroCard card) {
         cards.put(card.getCardNumber(), card);
     }
-    public MetroCard findByCardNumber(String cardNumber) {
-        return cards.get(cardNumber);
+    public Optional<MetroCard> findByCardNumber(String cardNumber) {
+        return Optional.ofNullable(cards.get(cardNumber));
     }
 
     public boolean existsByCardNumber(String cardNumber) {

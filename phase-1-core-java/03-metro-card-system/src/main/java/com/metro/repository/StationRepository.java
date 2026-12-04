@@ -5,6 +5,7 @@ import com.metro.model.Station;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class StationRepository {
@@ -14,11 +15,11 @@ public class StationRepository {
         stations.put(station.getId(), station);
     }
 
-    public Station findById(String stationId) {
-        return stations.get(stationId);
+    public Optional<Station> findById(String stationId) {
+        return Optional.ofNullable(stations.get(stationId));
     }
+
     public List<Station> findAll() {
-        List<Station> stationList = stations.values().stream().collect(Collectors.toList());
-        return stationList;
+        return List.copyOf(stations.values());   // read-only copy
     }
 }
